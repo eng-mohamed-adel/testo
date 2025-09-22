@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Embedded EG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-color: #010308;
+        --primary-glow: rgba(59, 130, 246, 0.4);
+        --secondary-glow: rgba(18, 66, 153, 0.3);
+        --text-color: #e2e8f0;
+        --text-color-dark: #94a3b8;
+      }
+      body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        overflow: hidden;
+      }
+      .font-montserrat {
+        font-family: 'Montserrat', sans-serif;
+      }
+      .aurora-background {
+          position: relative;
+          isolation: isolate;
+      }
+      .aurora-background::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: 
+              radial-gradient(circle at 10% 20%, #3b82f6 0%, transparent 25%),
+              radial-gradient(circle at 90% 80%, #124299 0%, transparent 25%);
+          filter: blur(100px);
+          opacity: 0.3;
+          animation: aurora 20s ease-in-out infinite alternate;
+      }
+      @keyframes aurora {
+          from { transform: rotate(0deg) scale(1); }
+          to { transform: rotate(360deg) scale(1.5); }
+      }
+      .particle-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .particle {
+        position: absolute;
+        background-color: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: star-fall linear infinite;
+        box-shadow: 0 0 4px rgba(255, 255, 255, 0.8), 0 0 8px rgba(255, 255, 255, 0.5);
+      }
+      @keyframes star-fall {
+        from { transform: translateY(-20px); opacity: 0; }
+        10%, 90% { opacity: 1; }
+        to { transform: translateY(105vh); opacity: 0; }
+      }
+      .welcome-flash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+      .welcome-flash.animate-flash-container {
+        animation: flash-fade-in-out 900ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+      .welcome-flash::before, .welcome-flash::after {
+        content: '';
+        position: absolute;
+        inset: -200%;
+        background: 
+            conic-gradient(from 90deg at 50% 50%, transparent 0deg, white 1deg, transparent 2deg, transparent 15deg, white 16deg, transparent 17deg),
+            conic-gradient(from 180deg at 50% 50%, transparent 0deg, #3b82f6 3deg, transparent 6deg, transparent 20deg, #3b82f6 23deg, transparent 26deg);
+        animation: rays-spin 900ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+      .welcome-flash::after {
+         animation-delay: 50ms;
+         transform: rotate(10deg);
+      }
+      .flash-glow {
+        width: 150vw;
+        height: 150vh;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(200, 220, 255, 0.7) 0%, rgba(59, 130, 246, 0.3) 30%, transparent 60%);
+        animation: glow-burst 900ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+      @keyframes flash-fade-in-out {
+        0% { opacity: 0; }
+        10% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      @keyframes glow-burst {
+        0% { transform: scale(0.2); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: scale(1.2); opacity: 0; }
+      }
+      @keyframes rays-spin {
+        0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+        25% { opacity: 0.4; }
+        100% { transform: scale(1) rotate(30deg); opacity: 0; }
+      }
+      .text-glow-soft {
+        text-shadow: 0 0 10px var(--primary-glow), 0 0 25px var(--secondary-glow);
+      }
+      @keyframes pulse-soft {
+        50% { opacity: 0.6; text-shadow: 0 0 8px var(--primary-glow); }
+      }
+      .animate-pulse-soft {
+        animation: pulse-soft 4s ease-in-out infinite;
+      }
+      @keyframes blink {
+        50% { opacity: 0; }
+      }
+      .cursor-blink {
+        animation: blink 1s step-end infinite;
+      }
+      @keyframes fade-in-up {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-up {
+        animation: fade-in-up 1s ease-out forwards;
+      }
+      @keyframes fade-blur-in {
+        from { opacity: 0; filter: blur(10px); transform: scale(0.95); }
+        to { opacity: 1; filter: blur(0px); transform: scale(1); }
+      }
+      .animate-fade-blur-in {
+        animation: fade-blur-in 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+
+      /* Utility classes for JS control */
+      .hidden {
+        display: none;
+      }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="aurora-background">
+
+    <div id="particle-container" class="particle-container"></div>
+    <div id="flash-effect" class="welcome-flash">
+        <div class="flash-glow"></div>
+    </div>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#010308] transition-opacity duration-500 ease-in-out opacity-100">
+        <div class="flex flex-col items-center animate-fade-in-up">
+            <div class="relative flex items-center justify-center">
+                <img src="https://picsum.photos/seed/embeddegeg/160/160" alt="Embedded EG Logo" class="w-28 h-28 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full object-cover shadow-2xl shadow-blue-500/40" />
+            </div>
+            <p class="mt-8 text-lg sm:text-xl md:text-2xl font-semibold tracking-widest text-slate-300 text-glow-soft">
+                Embedded EG
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="relative z-10 flex min-h-screen items-center justify-center opacity-0">
+        <div class="text-center p-4 w-full">
+            <div class="min-h-[60px] md:min-h-[64px] flex items-center justify-center">
+                <p id="typing-animation" class="text-xl sm:text-3xl md:text-4xl text-blue-400 text-glow-soft font-light"></p>
+            </div>
+            <h1 id="name-heading" class="font-montserrat text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-wider my-4 text-slate-100 text-glow-soft transition-opacity duration-1000 ease-in opacity-0">
+                Mohamed Farouk
+            </h1>
+            <div id="buttons-container" class="mt-8 sm:mt-10 flex flex-col items-center justify-center gap-4 sm:gap-6 transition-opacity duration-1000 ease-in opacity-0">
+                <button id="about-button" class="relative w-full max-w-xs sm:w-72 text-center text-lg font-semibold px-8 py-3 bg-slate-900/40 text-slate-200 rounded-full border border-slate-700 backdrop-blur-sm transition-all duration-300 ease-in-out group overflow-hidden transform hover:-translate-y-1">
+                    <span class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-blue-800/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                    <span class="relative z-10 transition-transform duration-300 group-hover:scale-105 block">About the Academy</span>
+                </button>
+                <a href="https://www.facebook.com/Embedded.EG/" target="_blank" rel="noopener noreferrer" class="w-full max-w-xs sm:w-72">
+                    <button class="relative w-full text-center text-lg font-semibold px-8 py-3 bg-slate-900/40 text-slate-200 rounded-full border border-slate-700 backdrop-blur-sm transition-all duration-300 ease-in-out group overflow-hidden transform hover:-translate-y-1">
+                        <span class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-blue-800/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        <span class="relative z-10 transition-transform duration-300 group-hover:scale-105 block">Official Website</span>
+                    </button>
+                </a>
+                <a href="https://www.facebook.com/Embedded.EG/services" target="_blank" rel="noopener noreferrer" class="w-full max-w-xs sm:w-72">
+                    <button class="relative w-full text-center text-lg font-semibold px-8 py-3 bg-slate-900/40 text-slate-200 rounded-full border border-slate-700 backdrop-blur-sm transition-all duration-300 ease-in-out group overflow-hidden transform hover:-translate-y-1">
+                        <span class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-blue-800/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        <span class="relative z-10 transition-transform duration-300 group-hover:scale-105 block">Academy Courses</span>
+                    </button>
+                </a>
+            </div>
+        </div>
+        <p id="footer-text" class="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 text-base sm:text-lg text-blue-400/80 font-montserrat tracking-widest transition-opacity duration-1000 ease-in animate-pulse-soft opacity-0">
+            # Embedded EG
+        </p>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal-container" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-md transition-opacity duration-300 opacity-0 pointer-events-none">
+        <div id="modal-content" class="relative bg-slate-900/60 rounded-lg shadow-2xl shadow-blue-500/20 w-11/12 max-w-2xl p-5 sm:p-6 md:p-8 m-4 transform transition-all duration-300 backdrop-blur-lg border border-slate-800 opacity-0 scale-95 max-h-[90vh] overflow-y-auto">
+            <div class="absolute -inset-px bg-gradient-to-r from-blue-500 to-blue-800 rounded-lg -z-10 opacity-20 blur-sm"></div>
+            <button id="modal-close-button" class="absolute top-2 right-2 text-slate-400 hover:text-white text-3xl transition-colors z-10" aria-label="Close modal">&times;</button>
+            <div id="modal-text-content" dir="ltr">
+                <h2 id="modal-title" class=""></h2>
+                <div id="modal-body" class=""></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- ELEMENT SELECTORS ---
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContent = document.getElementById('main-content');
+            const particleContainer = document.getElementById('particle-container');
+            const flashEffect = document.getElementById('flash-effect');
+            const typingElement = document.getElementById('typing-animation');
+            const nameHeading = document.getElementById('name-heading');
+            const buttonsContainer = document.getElementById('buttons-container');
+            const footerText = document.getElementById('footer-text');
+            
+            // Modal elements
+            const modalContainer = document.getElementById('modal-container');
+            const modalContent = document.getElementById('modal-content');
+            const aboutButton = document.getElementById('about-button');
+            const closeButton = document.getElementById('modal-close-button');
+            const modalTextContent = document.getElementById('modal-text-content');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+
+            const currentLanguage = 'en';
+
+            // --- MODAL CONTENT ---
+            const modalData = {
+                en: {
+                  title: "About Embedded EG",
+                  content: [
+                    { type: 'p', text: 'Embedded EG Academy is a specialized academy for teaching children programming with true understanding, not just memorization.' },
+                    { type: 'p', text: 'We provide a clear, personalized learning path through a series of connected courses that guide each child step by step from beginner to advanced levels.' },
+                    { type: 'p', text: '🔹 What we offer:' },
+                    { type: 'ul', items: [
+                      'Practical, hands-on learning.',
+                      'Fun projects and real-life applications.',
+                      'Skills in problem-solving, logic, and creativity.',
+                      'An inspiring environment that makes kids love technology.',
+                    ]},
+                    { type: 'p', text: '🎯 Our vision: To build a new generation of young programmers ready to create and innovate for the future.' }
+                  ]
+                }
+            };
+
+            // --- FUNCTIONS ---
+
+            const createParticles = () => {
+                const particleCount = 100;
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = `${Math.random() * 100}%`;
+                    const size = `${Math.random() * 2 + 1}px`;
+                    particle.style.width = size;
+                    particle.style.height = size;
+                    particle.style.animationDuration = `${Math.random() * 15 + 10}s`;
+                    particle.style.animationDelay = `${Math.random() * 25}s`;
+                    particleContainer.appendChild(particle);
+                }
+            };
+
+            const typeAnimation = (element, text, speed, callback) => {
+                let i = 0;
+                element.innerHTML = '';
+                const cursor = '<span class="ml-1 font-light cursor-blink text-blue-400/70">█</span>';
+                
+                const typingInterval = setInterval(() => {
+                    if (i < text.length) {
+                        element.innerHTML = text.substring(0, i + 1) + cursor;
+                        i++;
+                    } else {
+                        clearInterval(typingInterval);
+                        element.innerHTML = text; // Remove cursor after finishing
+                        if (callback) callback();
+                    }
+                }, speed);
+            };
+
+            const triggerFlash = () => {
+                flashEffect.classList.add('animate-flash-container');
+                setTimeout(() => {
+                    flashEffect.classList.remove('animate-flash-container');
+                }, 900);
+            };
+
+            const updateModalContent = () => {
+                const data = modalData[currentLanguage];
+                modalTextContent.dir = 'ltr';
+                modalTitle.textContent = data.title;
+                modalTitle.className = 'text-xl sm:text-2xl md:text-3xl font-bold mb-4 font-montserrat text-blue-400 text-glow-soft text-left';
+                
+                modalBody.innerHTML = '';
+                modalBody.className = 'text-sm sm:text-base space-y-4 text-slate-300 text-left';
+
+                data.content.forEach(item => {
+                    if (item.type === 'p') {
+                        const p = document.createElement('p');
+                        p.textContent = item.text;
+                        modalBody.appendChild(p);
+                    } else if (item.type === 'ul') {
+                        const ul = document.createElement('ul');
+                        ul.className = 'space-y-2 pt-2';
+                        item.items.forEach(liText => {
+                            const li = document.createElement('li');
+                            li.className = 'flex items-start';
+                            const spanIcon = document.createElement('span');
+                            spanIcon.className = 'mr-3 mt-2 inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-400 shadow-lg shadow-blue-500/50';
+                            const spanText = document.createElement('span');
+                            spanText.textContent = liText;
+                            li.appendChild(spanIcon);
+                            li.appendChild(spanText);
+                            ul.appendChild(li);
+                        });
+                        modalBody.appendChild(ul);
+                    }
+                });
+            };
+            
+            const openModal = () => {
+                updateModalContent();
+                modalContainer.classList.remove('pointer-events-none');
+                modalContainer.classList.add('opacity-100');
+                modalContent.classList.add('opacity-100', 'scale-100');
+            };
+
+            const closeModal = () => {
+                modalContainer.classList.add('pointer-events-none');
+                modalContainer.classList.remove('opacity-100');
+                modalContent.classList.remove('opacity-100', 'scale-100');
+            };
+
+
+            // --- INITIALIZATION & EVENT LISTENERS ---
+
+            // 1. Create background particles
+            createParticles();
+
+            // 2. Handle Splash Screen
+            setTimeout(() => {
+                splashScreen.classList.add('opacity-0');
+                mainContent.classList.add('animate-fade-blur-in');
+                mainContent.classList.remove('opacity-0');
+            }, 2000);
+
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+            }, 2500);
+            
+            // 3. Start main content animations after splash screen fades
+            setTimeout(() => {
+                typeAnimation(typingElement, "Welcome to the shark.", 100, () => {
+                    // Typing complete, show name
+                    setTimeout(() => {
+                        nameHeading.classList.remove('opacity-0');
+                        triggerFlash();
+                        // After name appears, show buttons
+                        setTimeout(() => {
+                            buttonsContainer.classList.remove('opacity-0');
+                            // After buttons appear, show footer
+                            setTimeout(() => {
+                                footerText.classList.remove('opacity-0');
+                            }, 500);
+                        }, 900);
+                    }, 300);
+                });
+            }, 2500);
+
+            // 4. Modal event listeners
+            aboutButton.addEventListener('click', openModal);
+            closeButton.addEventListener('click', closeModal);
+            modalContainer.addEventListener('click', (e) => {
+                if (e.target === modalContainer) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
